@@ -873,7 +873,20 @@
           display: none !important;
         }
       }
-    </style>
+    
+@media screen {
+.mobile-switch { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+.mobile-switch button { min-height:44px; }
+body[data-mobile-view="edit"] .preview-pane { display:none; }
+body[data-mobile-view="preview"] .editor { display:none; }
+body[data-mobile-view="edit"] .workspace, body[data-mobile-view="preview"] .workspace { display:block; }
+body[data-mobile-view="edit"] .editor { position:static; width:100%; }
+body[data-mobile-view="edit"] .editor-body { max-height:none; min-height:0; overflow:visible; padding:24px; }
+body[data-mobile-view="edit"] .tabs { flex-wrap:wrap; }
+body[data-mobile-view="split"] .editor, body[data-mobile-view="split"] .preview-pane { display:block; }
+body[data-mobile-view="preview"] .preview-pane { max-width:1000px; margin:auto; }
+}
+</style>
     <style id="page-style">
       @page {
         size: A4;
@@ -1015,10 +1028,10 @@ dialog p { color:#64748b; font-size:14px; margin:0 0 22px; }
       </div>
       <div class="mobile-switch" aria-label="Editor view">
         <button type="button" data-view="edit" aria-pressed="true">
-          Edit CV</button
+          Fill in CV · hide preview</button
         ><button type="button" data-view="preview" aria-pressed="false">
           Preview CV
-        </button>
+        </button><button type="button" data-view="split" aria-pressed="false">Inputs + preview</button>
       </div>
       <div id="download-result" class="download-result" hidden role="status"><strong>Your file is ready.</strong> <a id="download-link" class="btn" download>Save file</a><p>If your browser opens a preview, use its Share or Save option to keep the file.</p></div><div class="workspace">
         <section class="editor" aria-label="CV editor">
@@ -1088,36 +1101,7 @@ dialog p { color:#64748b; font-size:14px; margin:0 0 22px; }
             >
             <div class="field">
               <span>Accent</span>
-              <div class="swatches" role="group" aria-label="Accent color">
-                <button
-                  class="swatch"
-                  style="--swatch: #245b8f"
-                  data-color="#245b8f"
-                  aria-label="Blue"
-                  aria-pressed="true"
-                ></button
-                ><button
-                  class="swatch"
-                  style="--swatch: #267366"
-                  data-color="#267366"
-                  aria-label="Green"
-                  aria-pressed="false"
-                ></button
-                ><button
-                  class="swatch"
-                  style="--swatch: #6b4c85"
-                  data-color="#6b4c85"
-                  aria-label="Purple"
-                  aria-pressed="false"
-                ></button
-                ><button
-                  class="swatch"
-                  style="--swatch: #334155"
-                  data-color="#334155"
-                  aria-label="Slate"
-                  aria-pressed="false"
-                ></button>
-              </div>
+              <div class="swatches" style="flex-wrap:wrap" role="group" aria-label="Accent color"><button type="button" class="swatch" style="--swatch:#245b8f" data-color="#245b8f" aria-label="Blue" title="Blue" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#267366" data-color="#267366" aria-label="Green" title="Green" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#6b4c85" data-color="#6b4c85" aria-label="Purple" title="Purple" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#334155" data-color="#334155" aria-label="Slate" title="Slate" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#183153" data-color="#183153" aria-label="Navy" title="Navy" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#0f766e" data-color="#0f766e" aria-label="Teal" title="Teal" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#166534" data-color="#166534" aria-label="Emerald" title="Emerald" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#4338ca" data-color="#4338ca" aria-label="Indigo" title="Indigo" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#7c3aed" data-color="#7c3aed" aria-label="Violet" title="Violet" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#881337" data-color="#881337" aria-label="Burgundy" title="Burgundy" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#be185d" data-color="#be185d" aria-label="Rose" title="Rose" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#b91c1c" data-color="#b91c1c" aria-label="Red" title="Red" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#9a3412" data-color="#9a3412" aria-label="Rust" title="Rust" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#854d0e" data-color="#854d0e" aria-label="Bronze" title="Bronze" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#78350f" data-color="#78350f" aria-label="Brown" title="Brown" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#171717" data-color="#171717" aria-label="Black" title="Black" aria-pressed="false"></button></div><label class="field"><span>Custom color</span><input id="custom-accent" type="color" value="#245b8f" aria-label="Choose any accent color"></label>
             </div>
             <label class="field"
               ><span>Paper</span
@@ -1939,7 +1923,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
     const size = Number(settings.fontSize);
     const leading = Number(settings.lineHeight);
     const gap = Number(settings.sectionGap);
-    const accent = template === 'minimal' ? '#17233b' : settings.color;
+    const accent = settings.color;
     const ink = '#243146';
     const muted = '#526073';
     const pages = [[]];
@@ -1999,17 +1983,19 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
       const textSize = options.size || size;
       const style = options.style || 'normal';
       const indent = options.bullet ? 12 : 0;
-      const lines = wrap(value, usable - indent, textSize, style);
+      const lines = wrap(value, (inHeader ? headerWidth : usable) - indent, textSize, style);
       for (let index = 0; index < lines.length; index++) {
         ensure(textSize * leading);
         if (options.bullet && index === 0) text('•', margin, y + textSize, textSize, 'normal', accent);
-        text(lines[index], options.center ? width / 2 : margin + indent, y + textSize, textSize, style, options.color || ink, options.center ? 'center' : 'left');
+        text(lines[index], options.center ? margin + (inHeader ? headerWidth : usable) / 2 : margin + indent, y + textSize, textSize, style, options.color || ink, options.center ? 'center' : 'left');
         y += textSize * leading;
       }
       return lines.length;
     }
 
-    if (state.photo) { page.push({type:'photo',data:state.photo,x:margin,y,width:64,height:64}); y += 76; }
+    const photoSize = Math.max(40,Math.min(100,Number(state.photoSize)||64));
+    let inHeader = true;
+    const headerWidth = usable - (state.photo ? photoSize + 18 : 0);
     const headerStart = y;
     const centered = template === 'classic';
     const nameSize = template === 'compact' ? 25 : 29;
@@ -2022,6 +2008,11 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
     const contact = ['email','phone','location','website'].map(key => state.personal[key]).filter(Boolean).join('  ·  ');
     if (contact) paragraph(contact, {size:9, color:template === 'executive' ? '#ffffff' : muted, center:centered});
     y += 9;
+    inHeader = false;
+    if (state.photo) {
+      pages[0].push({type:'photo',data:state.photo,x:width-margin-photoSize,y:headerStart,width:photoSize,height:photoSize,shape:state.photoShape||'square',border:!!state.photoBorder,color:accent});
+      if(pages.length===1)y=Math.max(y,headerStart+photoSize+9);
+    }
     if (template === 'executive') {
       // Header backgrounds are decorative. Extremely long headers use ordinary flow.
       if (pages.length === 1) pages[0][0].height = y - headerStart + 12;
@@ -2073,7 +2064,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
     result.pages.forEach(operations => {
       pdf.addPage([result.width,result.height]);
       for (const op of operations) {
-        if (op.type === 'photo') { pdf.addImage(op.data,'JPEG',op.x,op.y,op.width,op.height); } else if (op.type === 'text') {
+        if (op.type === 'photo') { pdf.saveGraphicsState(); if(op.shape==='circle'){pdf.circle(op.x+op.width/2,op.y+op.height/2,op.width/2,null);pdf.clip();pdf.discardPath();} pdf.addImage(op.data,'JPEG',op.x,op.y,op.width,op.height);pdf.restoreGraphicsState();if(op.border){pdf.setDrawColor(op.color);pdf.setLineWidth(1.2);if(op.shape==='circle')pdf.circle(op.x+op.width/2,op.y+op.height/2,op.width/2,'S');else pdf.rect(op.x,op.y,op.width,op.height,'S');} } else if (op.type === 'text') {
           pdf.setFont(op.family,op.style);
           pdf.setFontSize(op.size);
           pdf.setTextColor(op.color);
@@ -2236,7 +2227,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
         $("#forms").innerHTML = `
         <div id="panel-details" role="tabpanel" aria-labelledby="tab-details" ${activeTab !== "details" ? "hidden" : ""}>
           <div class="panel-head"><div><h2>Personal details</h2><p>Make it easy for someone to reach you.</p></div></div>
-          <label class="field"><span>Profile photo (optional)</span><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="hint">Choose a photo to add or replace it. Photos are centre-cropped to a square.</p><button class="btn" type="button" id="remove-photo" ${state.photo ? '' : 'disabled'}>Remove photo</button>
+          <label class="field"><span>Profile photo (optional)</span><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="hint">Choose a photo to add or replace it. Photos are centre-cropped to a square.</p><button class="btn" type="button" id="remove-photo" ${state.photo ? '' : 'disabled'}>Remove photo</button><div class="field"><label for="photo-size">Photo size (40–100 pt)</label><input id="photo-size" type="number" min="40" max="100" value="${state.photoSize||64}"></div><div class="field"><label for="photo-shape">Photo frame</label><select id="photo-shape"><option value="square" ${state.photoShape!=='circle'?'selected':''}>Square</option><option value="circle" ${state.photoShape==='circle'?'selected':''}>Circle</option></select></div><label><input id="photo-border" type="checkbox" ${state.photoBorder?'checked':''}> Show border</label>
           ${field("Full name", "personal.name", personal.name, false, "Your name")}
           ${field("Professional title", "personal.title", personal.title, false, "e.g. Marketing Manager")}
           <div class="two-fields">${field("Email", "personal.email", personal.email, false, "you@example.com")}${field("Phone", "personal.phone", personal.phone, false, "Include country code")}</div>
@@ -2312,6 +2303,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
         parent.append(list);
       }
       function syncSettings() {
+        $("#custom-accent").value=state.settings.color;
         for (const key of ["template", "paper", "fontSize"])
           $("#" + key).value = state.settings[key];
         document
@@ -2433,6 +2425,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
         }
         const job = input.job || {};
         clean.job = {title:text(job.title,500),description:text(job.description),keywords:text(job.keywords)};
+        clean.photoSize=Math.max(40,Math.min(100,Number(input.photoSize)||64));clean.photoShape=input.photoShape==='circle'?'circle':'square';clean.photoBorder=!!input.photoBorder;
         clean.photo = typeof input.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(input.photo) && input.photo.length < 500000 ? input.photo : '';
         return clean;
       }
@@ -2625,7 +2618,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
             const element = createElement(operation.type === 'text' ? 'span' : 'div',operation.type === 'text' ? operation.text : undefined,'page-operation');
             element.style.left = operation.x + 'pt';
             element.style.top = operation.y + 'pt';
-            if (operation.type === 'photo') { element.style.width=operation.width+'pt';element.style.height=operation.height+'pt';const img=document.createElement('img');img.src=operation.data;img.alt='Profile photo';img.style.cssText='width:100%;height:100%;object-fit:cover';element.append(img); } else if (operation.type === 'text') {
+            if (operation.type === 'photo') { element.style.width=operation.width+'pt';element.style.height=operation.height+'pt';const img=document.createElement('img');img.src=operation.data;img.alt='Profile photo';img.style.cssText='width:100%;height:100%;object-fit:cover';img.style.borderRadius=operation.shape==='circle'?'50%':'0';img.style.boxSizing='border-box';if(operation.border)img.style.border='1.2pt solid '+operation.color;element.append(img); } else if (operation.type === 'text') {
               element.style.top = operation.y - operation.size * .82 + 'pt';
               element.style.fontFamily = operation.family === 'Inter' ? 'CVInter, Arial, sans-serif' : 'CVPTSerif, Georgia, serif';
               element.style.fontWeight = operation.style === 'bold' ? '700' : '400';
@@ -2860,6 +2853,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
       }
 
       $('#forms').addEventListener('change',async event=>{
+        if(['photo-size','photo-shape','photo-border'].includes(event.target.id)){const t=event.target;if(t.id==='photo-size'){state.photoSize=Math.max(40,Math.min(100,Number(t.value)||64));t.value=state.photoSize;}if(t.id==='photo-shape')state.photoShape=t.value;if(t.id==='photo-border')state.photoBorder=t.checked;changed();renderCV();return;}
         if(event.target.id!=='profile-photo')return;
         const file=event.target.files[0];event.target.value='';if(!file)return;
         if(file.size>10000000){notify('Choose a photo smaller than 10 MB.');return;}
@@ -2968,6 +2962,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
           changed();
         }),
       );
+      $("#custom-accent").addEventListener("input",event=>{state.settings.color=event.target.value;syncSettings();changed();});
       $("#remember").addEventListener("change", (event) => {
         remember = event.target.checked;
         if (remember) persist();
