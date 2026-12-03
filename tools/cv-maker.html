@@ -2009,6 +2009,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
       return lines.length;
     }
 
+    if (state.photo) { page.push({type:'photo',data:state.photo,x:margin,y,width:64,height:64}); y += 76; }
     const headerStart = y;
     const centered = template === 'classic';
     const nameSize = template === 'compact' ? 25 : 29;
@@ -2072,7 +2073,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
     result.pages.forEach(operations => {
       pdf.addPage([result.width,result.height]);
       for (const op of operations) {
-        if (op.type === 'text') {
+        if (op.type === 'photo') { pdf.addImage(op.data,'JPEG',op.x,op.y,op.width,op.height); } else if (op.type === 'text') {
           pdf.setFont(op.family,op.style);
           pdf.setFontSize(op.size);
           pdf.setTextColor(op.color);
@@ -2235,6 +2236,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
         $("#forms").innerHTML = `
         <div id="panel-details" role="tabpanel" aria-labelledby="tab-details" ${activeTab !== "details" ? "hidden" : ""}>
           <div class="panel-head"><div><h2>Personal details</h2><p>Make it easy for someone to reach you.</p></div></div>
+          <label class="field"><span>Profile photo (optional)</span><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="hint">Choose a photo to add or replace it. Photos are centre-cropped to a square.</p><button class="btn" type="button" id="remove-photo" ${state.photo ? '' : 'disabled'}>Remove photo</button>
           ${field("Full name", "personal.name", personal.name, false, "Your name")}
           ${field("Professional title", "personal.title", personal.title, false, "e.g. Marketing Manager")}
           <div class="two-fields">${field("Email", "personal.email", personal.email, false, "you@example.com")}${field("Phone", "personal.phone", personal.phone, false, "Include country code")}</div>
@@ -2431,6 +2433,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
         }
         const job = input.job || {};
         clean.job = {title:text(job.title,500),description:text(job.description),keywords:text(job.keywords)};
+        clean.photo = typeof input.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(input.photo) && input.photo.length < 500000 ? input.photo : '';
         return clean;
       }
       // A workspace keeps job-specific copies together while each CV backup stays portable.
@@ -2622,7 +2625,7 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
             const element = createElement(operation.type === 'text' ? 'span' : 'div',operation.type === 'text' ? operation.text : undefined,'page-operation');
             element.style.left = operation.x + 'pt';
             element.style.top = operation.y + 'pt';
-            if (operation.type === 'text') {
+            if (operation.type === 'photo') { element.style.width=operation.width+'pt';element.style.height=operation.height+'pt';const img=document.createElement('img');img.src=operation.data;img.alt='Profile photo';img.style.cssText='width:100%;height:100%;object-fit:cover';element.append(img); } else if (operation.type === 'text') {
               element.style.top = operation.y - operation.size * .82 + 'pt';
               element.style.fontFamily = operation.family === 'Inter' ? 'CVInter, Arial, sans-serif' : 'CVPTSerif, Georgia, serif';
               element.style.fontWeight = operation.style === 'bold' ? '700' : '400';
@@ -2856,6 +2859,17 @@ window.CV_FONTS = {"Inter": {"normal": "AAEAAAAQAQAABAAAR0RFRoaWgacAA2WIAAAEBkdQ
         $('#startup-note').hidden = true;
       }
 
+      $('#forms').addEventListener('change',async event=>{
+        if(event.target.id!=='profile-photo')return;
+        const file=event.target.files[0];event.target.value='';if(!file)return;
+        if(file.size>10000000){notify('Choose a photo smaller than 10 MB.');return;}
+        const owner=state,url=URL.createObjectURL(file);
+        try {const img=new Image();img.src=url;await img.decode();if(state!==owner)return;
+          const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,320,320);const side=Math.min(img.width,img.height);x.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,320,320);
+          state.photo=c.toDataURL('image/jpeg',.85);changed();renderForms();renderCV();notify('Profile photo updated.');
+        }catch(_){notify('Could not open this photo. Choose JPG, PNG or WebP.');}finally{URL.revokeObjectURL(url);}
+      });
+      $('#forms').addEventListener('click',event=>{if(event.target.id==='remove-photo'){state.photo='';changed();renderForms();renderCV();}});
       $("#forms").addEventListener("input", (event) => {
         const path = event.target.dataset.path;
         if (!path) return;
